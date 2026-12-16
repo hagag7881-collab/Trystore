@@ -1,0 +1,2362 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>تراي لوك | TRYLOOK — استوديو الأزياء التفاعلي</title>
+
+    <!-- خطوط Cairo و Space Grotesk مع دعم عربي كامل -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                        grotesk: ['Space Grotesk', 'Cairo', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #FFFFFF;
+            color: #111111;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* مسرح استوديو أبيض نقي (#FFFFFF) بدون إطارات أو بطاقات تحيط بالشخصيات */
+        .studio-stage-canvas {
+            display: block;
+            width: 100%;
+            height: 430px;
+            background-color: #FFFFFF;
+            touch-action: pan-y;
+            cursor: pointer;
+        }
+
+        @media (min-width: 768px) {
+            .studio-stage-canvas {
+                height: 495px;
+            }
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #D4D4D8;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-white text-[#111111]">
+
+    <!-- ===================================================================== -->
+    <!-- الشريط العلوي: الشعار + أزرار التنقل بين الفئات + زر حقيبة التسوق   -->
+    <!-- ===================================================================== -->
+    <header class="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-zinc-200/80">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-8 py-3 flex items-center justify-between gap-3">
+
+            <!-- شعار العلامة التجارية -->
+            <a href="#top" onclick="resetAllView()" class="flex items-center gap-2.5 shrink-0">
+                <div class="w-9 h-9 rounded-full bg-[#111111] text-white flex items-center justify-center font-grotesk font-bold text-sm">
+                    TL
+                </div>
+                <div class="leading-tight">
+                    <div class="font-cairo font-black text-base sm:text-lg text-[#111111]">تراي لوك</div>
+                    <div class="font-grotesk text-[10px] font-bold tracking-widest text-zinc-400 uppercase">TRYLOOK</div>
+                </div>
+            </a>
+
+            <!-- أزرار القفز السريع بين الفئات -->
+            <nav aria-label="فئات المتجر" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+                <button type="button" onclick="jumpToCategory('all')" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-[#111111] text-white whitespace-nowrap transition-colors">
+                    الكل (25)
+                </button>
+                <button type="button" onclick="jumpToCategory('hoodies')" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold text-zinc-600 bg-zinc-100 hover:bg-zinc-200 hover:text-[#111111] whitespace-nowrap transition-colors">
+                    هوديز
+                </button>
+                <button type="button" onclick="jumpToCategory('jackets')" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold text-zinc-600 bg-zinc-100 hover:bg-zinc-200 hover:text-[#111111] whitespace-nowrap transition-colors">
+                    جواكت
+                </button>
+                <button type="button" onclick="jumpToCategory('pants')" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold text-zinc-600 bg-zinc-100 hover:bg-zinc-200 hover:text-[#111111] whitespace-nowrap transition-colors">
+                    بناطيل
+                </button>
+            </nav>
+
+            <!-- زر حقيبة التسوق بعداد حي -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button
+                    type="button"
+                    id="open-look-panel-btn"
+                    onclick="toggleLookPanel()"
+                    class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-zinc-100 hover:bg-zinc-200 text-[#111111] text-xs font-extrabold transition-colors"
+                >
+                    <span>تسوّق الإطلالة</span>
+                </button>
+
+                <button
+                    type="button"
+                    onclick="toggleBagDrawer(true)"
+                    class="flex items-center gap-2 px-4 py-2 rounded-full bg-[#111111] hover:bg-zinc-800 text-white text-xs font-extrabold transition-colors"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                    </svg>
+                    <span>الحقيبة</span>
+                    <span id="nav-bag-count" class="px-1.5 py-0.5 rounded-full bg-white text-[#111111] font-grotesk text-[11px] font-bold">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- ترويسة موجزة تشرح طريقة التصفح والتركيز والدوران 360°                -->
+    <!-- ===================================================================== -->
+    <section id="top" class="max-w-[1440px] w-full mx-auto px-4 sm:px-8 pt-4 pb-2">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-zinc-100">
+            <p class="text-xs sm:text-sm font-semibold text-zinc-600">
+                اسحب الصف أو استخدم الأسهم لتدوير الأشخاص الخمسة بوضوح كامل • <strong>اضغط على أي شخص</strong> للتركيز • <strong>اسحبه أفقياً</strong> للف 360° ورؤية الظهر
+            </p>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-100 text-xs font-bold text-zinc-700 self-start sm:self-auto shrink-0">
+                <span>كود الخصم:</span>
+                <span class="font-grotesk font-bold text-[#111111]">LOOK20</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- الصفوف الخمسة المرتبة (25 إطلالة في 5 صفوف × 5 شخصيات)             -->
+    <!-- ===================================================================== -->
+    <main id="rows-container" class="w-full flex-1 pb-16 space-y-5">
+        <!-- يتم توليدها عبر JavaScript -->
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- لوحة "تسوّق الإطلالة" العائمة (تظهر عند اختيار شخصية أو بالزر)        -->
+    <!-- ===================================================================== -->
+    <aside
+        id="look-panel"
+        aria-label="تسوّق الإطلالة"
+        class="fixed z-40 bottom-0 inset-x-0 sm:inset-x-auto sm:top-20 sm:bottom-5 sm:left-5 w-full sm:w-[395px] max-h-[78dvh] sm:max-h-none bg-white/95 backdrop-blur-xl border-t sm:border border-zinc-200 rounded-t-3xl sm:rounded-3xl shadow-2xl shadow-black/15 flex flex-col justify-between transform translate-y-full sm:translate-y-0 sm:-translate-x-[125%] transition-transform duration-300 ease-out"
+    >
+        <!-- رأس اللوحة -->
+        <div class="p-4 sm:p-5 border-b border-zinc-100 flex items-start justify-between gap-2">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span id="panel-look-code" class="px-2.5 py-0.5 rounded-full bg-[#111111] text-white font-grotesk text-[11px] font-bold">#01</span>
+                    <span id="panel-row-title" class="text-xs font-extrabold text-zinc-500">الصف 01 — هوديز ستريت وير</span>
+                </div>
+                <h2 id="panel-look-name" class="font-cairo text-base sm:text-lg font-black text-[#111111] mt-1">إطلالة هودي فحمي + جينز باجي</h2>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button
+                    type="button"
+                    onclick="exitFocusToAll()"
+                    class="px-3 h-8 rounded-full bg-zinc-100 hover:bg-[#111111] text-zinc-800 hover:text-white text-xs font-extrabold transition-colors"
+                >
+                    رجوع للكل
+                </button>
+                <button
+                    type="button"
+                    onclick="closeLookPanel()"
+                    aria-label="إغلاق اللوحة"
+                    class="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 flex items-center justify-center text-xs font-bold transition-colors"
+                >
+                    ✕
+                </button>
+            </div>
+        </div>
+
+        <!-- شريط الدوران 360° (أمام / خلف / زاوية حية) -->
+        <div class="px-4 sm:px-5 py-3 bg-zinc-900 text-white border-b border-zinc-800 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold">دوران 360° لمعاينة الظهر</span>
+                <span id="panel-yaw-badge" class="px-2.5 py-0.5 rounded-full bg-white/10 font-grotesk text-[11px] font-bold text-emerald-300">
+                    0° • أمام
+                </span>
+            </div>
+
+            <input
+                id="panel-yaw-slider"
+                type="range"
+                min="-180"
+                max="180"
+                value="0"
+                oninput="setFocusedYaw(Number(this.value))"
+                class="w-full accent-emerald-400 cursor-pointer h-1.5 bg-zinc-700 rounded-lg"
+            >
+
+            <div class="grid grid-cols-2 gap-2">
+                <button
+                    type="button"
+                    onclick="setFocusedYaw(0)"
+                    class="py-1.5 px-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-extrabold transition-colors"
+                >
+                    أمام (0°)
+                </button>
+                <button
+                    type="button"
+                    onclick="setFocusedYaw(180)"
+                    class="py-1.5 px-3 rounded-xl bg-white hover:bg-emerald-300 text-[#111111] text-xs font-extrabold transition-colors"
+                >
+                    خلف (180°)
+                </button>
+            </div>
+
+            <p id="panel-rear-desc" class="text-[11px] text-zinc-300 leading-relaxed bg-black/30 rounded-xl px-3 py-2 border border-white/10">
+                اسحب الشخصية أفقياً على المسرح أو اضغط «خلف» لمشاهدة درزات الظهر، القبّة الخلفية، والجيوب الخلفية.
+            </p>
+        </div>
+
+        <!-- قائمة قطع الإطلالة مع اختيار المقاس وإضافة كل قطعة (+) -->
+        <div id="panel-items-list" class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-5 space-y-3">
+            <!-- يتم توليدها عبر JavaScript -->
+        </div>
+
+        <!-- أسفل اللوحة: إجمالي الإطلالة وإضافة الطقم بالكامل -->
+        <div class="p-4 sm:p-5 border-t border-zinc-200 bg-white rounded-b-3xl space-y-2.5">
+            <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-zinc-500">إجمالي الإطلالة:</span>
+                <span id="panel-look-total" class="font-grotesk text-base font-bold text-[#111111]">0 ج.م</span>
+            </div>
+            <button
+                type="button"
+                onclick="addFullFocusedLook()"
+                class="w-full py-3 px-4 rounded-2xl bg-[#111111] hover:bg-zinc-800 text-white text-xs sm:text-sm font-extrabold transition-colors active:scale-[0.99]"
+            >
+                إضافة الإطلالة بالكامل إلى الحقيبة
+            </button>
+        </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- درج حقيبة التسوق الجانبي (Shopping Bag Drawer)                       -->
+    <!-- ===================================================================== -->
+    <div id="bag-backdrop" onclick="toggleBagDrawer(false)" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs hidden transition-opacity"></div>
+
+    <aside
+        id="bag-drawer"
+        aria-label="حقيبة التسوق"
+        class="fixed top-0 bottom-0 left-0 z-50 w-full max-w-md bg-white shadow-2xl flex flex-col justify-between transform -translate-x-full transition-transform duration-300 ease-out"
+    >
+        <div class="p-5 border-b border-zinc-100 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <h2 class="font-cairo text-lg font-black text-[#111111]">حقيبة التسوق</h2>
+                <span id="bag-drawer-badge" class="px-2.5 py-0.5 rounded-full bg-zinc-100 font-grotesk text-xs font-bold text-zinc-700">0</span>
+            </div>
+            <button
+                type="button"
+                onclick="toggleBagDrawer(false)"
+                aria-label="إغلاق الحقيبة"
+                class="w-9 h-9 rounded-full bg-zinc-100 hover:bg-zinc-200 flex items-center justify-center text-xs font-bold text-zinc-700 transition-colors"
+            >
+                ✕
+            </button>
+        </div>
+
+        <div id="bag-items-list" class="flex-1 overflow-y-auto custom-scroll p-5 space-y-3">
+            <!-- يتم توليدها عبر JavaScript -->
+        </div>
+
+        <div class="p-5 border-t border-zinc-200 bg-zinc-50/80 space-y-4">
+            <!-- كود الخصم LOOK20 -->
+            <div>
+                <div class="flex gap-2">
+                    <input
+                        id="bag-promo-input"
+                        type="text"
+                        placeholder="أدخل كود الخصم (LOOK20)"
+                        class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-zinc-200 text-xs font-bold focus:outline-none focus:border-[#111111]"
+                    >
+                    <button
+                        type="button"
+                        onclick="applyBagPromo()"
+                        class="px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-extrabold transition-colors"
+                    >
+                        تطبيق
+                    </button>
+                </div>
+                <p id="bag-promo-msg" class="text-[11px] font-bold mt-1.5 hidden"></p>
+            </div>
+
+            <!-- الحساب المباشر -->
+            <div class="space-y-1.5 text-xs">
+                <div class="flex justify-between text-zinc-600 font-bold">
+                    <span>المجموع الفرعي</span>
+                    <span id="bag-subtotal" class="font-grotesk text-zinc-900">0 ج.م</span>
+                </div>
+                <div id="bag-discount-line" class="hidden justify-between text-emerald-700 font-extrabold">
+                    <span>خصم LOOK20 (20%)</span>
+                    <span id="bag-discount" class="font-grotesk">0 ج.م</span>
+                </div>
+                <div class="pt-2 border-t border-zinc-200 flex justify-between items-center text-sm font-black text-[#111111]">
+                    <span>الإجمالي</span>
+                    <span id="bag-total" class="font-grotesk text-lg">0 ج.م</span>
+                </div>
+            </div>
+
+            <button
+                type="button"
+                onclick="checkoutBag()"
+                class="w-full py-3.5 rounded-2xl bg-[#111111] hover:bg-zinc-800 text-white text-sm font-black transition-colors active:scale-[0.99]"
+            >
+                إتمام الطلب
+            </button>
+
+            <div id="bag-checkout-confirm" class="hidden p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-extrabold text-center">
+                تم تأكيد طلبك بنجاح! سنقوم بتجهيز شحنتك من استوديو تراي لوك.
+            </div>
+        </div>
+    </aside>
+
+    <!-- رسالة تأكيد خفيفة بدون alert() -->
+    <div
+        id="toast-notice"
+        class="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#111111] text-white text-xs font-extrabold shadow-xl opacity-0 pointer-events-none -translate-y-2 transition-all duration-300"
+    >
+        <span id="toast-notice-text">تم التحديث</span>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- محرك الرسم الواقعي للأقمشة والشخصيات + الحركة + الدوران 360° + السلة -->
+    <!-- ===================================================================== -->
+    <script>
+        (function () {
+            'use strict';
+
+            // -----------------------------------------------------------------
+            // 1) بيانات 25 إطلالة في 5 صفوف منظمة
+            // -----------------------------------------------------------------
+            const ROWS = [
+                {
+                    id: 0,
+                    code: '01',
+                    category: 'hoodies',
+                    title: 'الصف 01 — هوديز ستريت وير',
+                    looks: [
+                        {
+                            num: 1,
+                            label: 'هودي فحمي',
+                            name: 'هودي فحمي + جينز باجي أزرق',
+                            skin: '#D6A17B',
+                            skinShadow: '#AD7753',
+                            hair: '#1E1915',
+                            hairStyle: 'crop',
+                            pose: 'hands-pocket',
+                            topStyle: 'hoodie',
+                            topColor: '#35383E',
+                            topShadow: '#1F2227',
+                            topHighlight: '#565B64',
+                            weaveType: 'french-terry',
+                            backNote: 'منظر الظهر: قبّة هودي مزدوجة منسدلة بنعومة، درزة كتف ساقطة، وخياطة ظهر خلفية نظيفة.',
+                            pantsStyle: 'baggy',
+                            pantsColor: '#507298',
+                            pantsShadow: '#345172',
+                            pantsHighlight: '#7398C2',
+                            shoeColor: '#F3F4F6',
+                            shoeSole: '#1F2124',
+                            items: [
+                                { id: 'r1-1-top', type: 'هودي', title: 'هودي فرينش تيري ثقيل — فحمي', price: 1190, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' },
+                                { id: 'r1-1-bot', type: 'بنطلون', title: 'جينز باجي واسع — أزرق مغسول', price: 1320, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' },
+                                { id: 'r1-1-sho', type: 'حذاء', title: 'سنيكرز استوديو أبيض', price: 1490, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' }
+                            ]
+                        },
+                        {
+                            num: 2,
+                            label: 'هودي رمادي',
+                            name: 'هودي رمادي ميلانج + بنطلون واسع',
+                            skin: '#8C593B',
+                            skinShadow: '#663E27',
+                            hair: '#141210',
+                            hairStyle: 'buzz',
+                            pose: 'relaxed',
+                            topStyle: 'hoodie',
+                            topColor: '#A9B0B9',
+                            topShadow: '#7E858E',
+                            topHighlight: '#CBD1D9',
+                            weaveType: 'fleece',
+                            backNote: 'منظر الظهر: نسيج رمادي ميلانج بكسرات طبيعية، قبعة منسدلة، وحافة سفلية مضلعة.',
+                            pantsStyle: 'wide',
+                            pantsColor: '#7C828B',
+                            pantsShadow: '#585D65',
+                            pantsHighlight: '#9EA4AE',
+                            shoeColor: '#ECEEF1',
+                            shoeSole: '#373A40',
+                            items: [
+                                { id: 'r1-2-top', type: 'هودي', title: 'هودي فليس ناعم — رمادي ميلانج', price: 1150, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'M' },
+                                { id: 'r1-2-bot', type: 'بنطلون', title: 'بنطلون قطن واسع — رمادي ستون', price: 1090, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'M' },
+                                { id: 'r1-2-sho', type: 'حذاء', title: 'سنيكرز كلاسيك رمادي', price: 1450, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'M' }
+                            ]
+                        },
+                        {
+                            num: 3,
+                            label: 'هودي أسود',
+                            name: 'هودي أسود بوكسي + كارجو أسود',
+                            skin: '#E1B28F',
+                            skinShadow: '#B98865',
+                            hair: '#261E18',
+                            hairStyle: 'wavy',
+                            pose: 'arms-crossed',
+                            topStyle: 'hoodie',
+                            topColor: '#1B1D21',
+                            topShadow: '#0D0E11',
+                            topHighlight: '#363A42',
+                            weaveType: 'heavy-cotton',
+                            backNote: 'منظر الظهر: هودي أسود بوكسي كثيف النسيج مع درزة خلفية بارزة وقبعة مزدوجة.',
+                            pantsStyle: 'cargo',
+                            pantsColor: '#24262B',
+                            pantsShadow: '#121316',
+                            pantsHighlight: '#3E424B',
+                            shoeColor: '#1E2024',
+                            shoeSole: '#E4E4E7',
+                            items: [
+                                { id: 'r1-3-top', type: 'هودي', title: 'هودي بوكسي قطن ثقيل — أسود', price: 1240, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' },
+                                { id: 'r1-3-bot', type: 'بنطلون', title: 'بنطلون كارجو واسع — أسود', price: 1290, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' },
+                                { id: 'r1-3-sho', type: 'حذاء', title: 'سنيكرز أسود بنعل أبيض', price: 1560, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' }
+                            ]
+                        },
+                        {
+                            num: 4,
+                            label: 'هودي كريمي',
+                            name: 'هودي كريمي عاجي + بنطلون بيج',
+                            skin: '#C48961',
+                            skinShadow: '#9B6542',
+                            hair: '#1A1512',
+                            hairStyle: 'crop',
+                            pose: 'relaxed',
+                            topStyle: 'hoodie',
+                            topColor: '#EAE4D7',
+                            topShadow: '#C4BCB0',
+                            topHighlight: '#FAF7F2',
+                            weaveType: 'french-terry',
+                            backNote: 'منظر الظهر: لون كريمي دافئ يبرز ثنيات القماش وخياطة الظهر والقبعة الخلفية.',
+                            pantsStyle: 'wide',
+                            pantsColor: '#C6B396',
+                            pantsShadow: '#9E8C70',
+                            pantsHighlight: '#E3D3BA',
+                            shoeColor: '#EFECE4',
+                            shoeSole: '#4A453E',
+                            items: [
+                                { id: 'r1-4-top', type: 'هودي', title: 'هودي قطن عضوي — كريمي عاجي', price: 1180, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'M' },
+                                { id: 'r1-4-bot', type: 'بنطلون', title: 'بنطلون واسع — بيج رملي', price: 1190, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'M' },
+                                { id: 'r1-4-sho', type: 'حذاء', title: 'سنيكرز شمواه — عاجي', price: 1460, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'M' }
+                            ]
+                        },
+                        {
+                            num: 5,
+                            label: 'هودي زيتي',
+                            name: 'هودي أخضر زيتي + جينز داكن',
+                            skin: '#7C4D2F',
+                            skinShadow: '#58341E',
+                            hair: '#12100E',
+                            hairStyle: 'buzz',
+                            pose: 'hands-pocket',
+                            topStyle: 'hoodie',
+                            topColor: '#48563F',
+                            topShadow: '#2C3626',
+                            topHighlight: '#677A5C',
+                            weaveType: 'heavy-cotton',
+                            backNote: 'منظر الظهر: هودي زيتي مغسول بخياطة خلفية واضحة وحافة مطاطية سميكة.',
+                            pantsStyle: 'baggy',
+                            pantsColor: '#3B4654',
+                            pantsShadow: '#232A33',
+                            pantsHighlight: '#58677A',
+                            shoeColor: '#E9ECE8',
+                            shoeSole: '#2A3026',
+                            items: [
+                                { id: 'r1-5-top', type: 'هودي', title: 'هودي مغسول — أخضر زيتي', price: 1210, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'XL' },
+                                { id: 'r1-5-bot', type: 'بنطلون', title: 'جينز باجي — رمادي داكن', price: 1340, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'XL' },
+                                { id: 'r1-5-sho', type: 'حذاء', title: 'سنيكرز أبيض / زيتي', price: 1510, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'XL' }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 1,
+                    code: '02',
+                    category: 'jackets',
+                    title: 'الصف 02 — جواكت بامبر وورك وير',
+                    looks: [
+                        {
+                            num: 6,
+                            label: 'جاكيت بامبر',
+                            name: 'جاكيت بامبر زيتي + جينز باجي',
+                            skin: '#D7A37C',
+                            skinShadow: '#AE7954',
+                            hair: '#221B16',
+                            hairStyle: 'wavy',
+                            pose: 'hands-pocket',
+                            topStyle: 'bomber',
+                            topColor: '#4B5942',
+                            topShadow: '#2E3828',
+                            topHighlight: '#6B7E5F',
+                            weaveType: 'twill',
+                            backNote: 'منظر الظهر: جاكيت بامبر بقصة ظهر مستقيمة ودرزة كتف خلفية وحافة مطاطية مضلعة.',
+                            pantsStyle: 'baggy',
+                            pantsColor: '#56789E',
+                            pantsShadow: '#395575',
+                            pantsHighlight: '#799EC7',
+                            shoeColor: '#F4F4F6',
+                            shoeSole: '#222222',
+                            items: [
+                                { id: 'r2-1-top', type: 'جاكيت', title: 'جاكيت بامبر تويل — أخضر زيتي', price: 1890, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' },
+                                { id: 'r2-1-bot', type: 'بنطلون', title: 'جينز باجي واسع — أزرق فاتح', price: 1320, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' },
+                                { id: 'r2-1-sho', type: 'حذاء', title: 'سنيكرز أبيض كلاسيكي', price: 1490, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' }
+                            ]
+                        },
+                        {
+                            num: 7,
+                            label: 'جاكيت دينيم',
+                            name: 'جاكيت جينز أزرق + بنطلون أسود',
+                            skin: '#E2B593',
+                            skinShadow: '#BA8966',
+                            hair: '#38291E',
+                            hairStyle: 'crop',
+                            pose: 'relaxed',
+                            topStyle: 'jacket',
+                            topColor: '#476991',
+                            topShadow: '#2B4463',
+                            topHighlight: '#6B91BD',
+                            weaveType: 'denim',
+                            backNote: 'منظر الظهر: قصة يوك خلفية واضحة مع درزات جينز بارزة وأشرطة ضبط جانبية.',
+                            pantsStyle: 'wide',
+                            pantsColor: '#1E2024',
+                            pantsShadow: '#0E0F12',
+                            pantsHighlight: '#363A40',
+                            shoeColor: '#1E1F22',
+                            shoeSole: '#E4E4E7',
+                            items: [
+                                { id: 'r2-2-top', type: 'جاكيت', title: 'جاكيت دينيم بوكسي — أزرق فينتاج', price: 1750, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' },
+                                { id: 'r2-2-bot', type: 'بنطلون', title: 'بنطلون قماش واسع — أسود', price: 1250, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' },
+                                { id: 'r2-2-sho', type: 'حذاء', title: 'سنيكرز جلد أسود', price: 1550, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' }
+                            ]
+                        },
+                        {
+                            num: 8,
+                            label: 'جاكيت وورك وير',
+                            name: 'جاكيت كانفاس بيج + بنطلون كارجو',
+                            skin: '#9A6442',
+                            skinShadow: '#72462B',
+                            hair: '#171412',
+                            hairStyle: 'buzz',
+                            pose: 'arms-crossed',
+                            topStyle: 'jacket',
+                            topColor: '#B89A77',
+                            topShadow: '#8B7051',
+                            topHighlight: '#D9BC99',
+                            weaveType: 'canvas',
+                            backNote: 'منظر الظهر: قماش كانفاس متين مع طيات حركة عند الظهر ودرزات مزدوجة.',
+                            pantsStyle: 'cargo',
+                            pantsColor: '#7E725D',
+                            pantsShadow: '#584F3E',
+                            pantsHighlight: '#A3957C',
+                            shoeColor: '#F2EFE9',
+                            shoeSole: '#3B352C',
+                            items: [
+                                { id: 'r2-3-top', type: 'جاكيت', title: 'جاكيت كانفاس وورك وير — بيج', price: 1950, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' },
+                                { id: 'r2-3-bot', type: 'بنطلون', title: 'بنطلون كارجو قطن — كاكي', price: 1290, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' },
+                                { id: 'r2-3-sho', type: 'حذاء', title: 'سنيكرز ريترو عاجي', price: 1490, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' }
+                            ]
+                        },
+                        {
+                            num: 9,
+                            label: 'جاكيت كوتش',
+                            name: 'جاكيت كوتش أسود + جينز رمادي',
+                            skin: '#D09972',
+                            skinShadow: '#A7724E',
+                            hair: '#1A1614',
+                            hairStyle: 'crop',
+                            pose: 'relaxed',
+                            topStyle: 'bomber',
+                            topColor: '#1E2025',
+                            topShadow: '#0F1013',
+                            topHighlight: '#3B3F48',
+                            weaveType: 'twill',
+                            backNote: 'منظر الظهر: جاكيت كوتش عملي بدرزة ظهر خلفية وحافة سفلية مضلعة.',
+                            pantsStyle: 'baggy',
+                            pantsColor: '#636972',
+                            pantsShadow: '#42474E',
+                            pantsHighlight: '#868D98',
+                            shoeColor: '#F4F4F6',
+                            shoeSole: '#18181B',
+                            items: [
+                                { id: 'r2-4-top', type: 'جاكيت', title: 'جاكيت كوتش — أسود مطفي', price: 1690, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'M' },
+                                { id: 'r2-4-bot', type: 'بنطلون', title: 'جينز باجي — رمادي مغسول', price: 1310, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'M' },
+                                { id: 'r2-4-sho', type: 'حذاء', title: 'سنيكرز أبيض وأسود', price: 1520, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'M' }
+                            ]
+                        },
+                        {
+                            num: 10,
+                            label: 'جاكيت أوفرشيرت',
+                            name: 'جاكيت أوفرشيرت كحلي + بنطلون بيج',
+                            skin: '#825134',
+                            skinShadow: '#5C3721',
+                            hair: '#11100F',
+                            hairStyle: 'buzz',
+                            pose: 'hands-pocket',
+                            topStyle: 'jacket',
+                            topColor: '#28384E',
+                            topShadow: '#152030',
+                            topHighlight: '#435C7E',
+                            weaveType: 'canvas',
+                            backNote: 'منظر الظهر: قصّة أوفرشيرت مستقيمة بكحلي داكن مع درزة ظهر وسطية وحافة مرتبة.',
+                            pantsStyle: 'wide',
+                            pantsColor: '#C8B69B',
+                            pantsShadow: '#9F8E74',
+                            pantsHighlight: '#E6D6BE',
+                            shoeColor: '#F4F4F6',
+                            shoeSole: '#27374D',
+                            items: [
+                                { id: 'r2-5-top', type: 'جاكيت', title: 'جاكيت أوفرشيرت — كحلي', price: 1790, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'XL' },
+                                { id: 'r2-5-bot', type: 'بنطلون', title: 'بنطلون تشينو واسع — بيج', price: 1180, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'XL' },
+                                { id: 'r2-5-sho', type: 'حذاء', title: 'سنيكرز جلد أبيض', price: 1480, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'XL' }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 2,
+                    code: '03',
+                    category: 'pants',
+                    title: 'الصف 03 — بناطيل باجي وكارجو وباراشوت',
+                    looks: [
+                        {
+                            num: 11,
+                            label: 'جينز باجي أزرق',
+                            name: 'جينز باجي أزرق ثلجي + تيشيرت أبيض',
+                            skin: '#DEAC86',
+                            skinShadow: '#B6835E',
+                            hair: '#2A211B',
+                            hairStyle: 'wavy',
+                            pose: 'relaxed',
+                            topStyle: 'tee',
+                            topColor: '#F3F4F6',
+                            topShadow: '#C9CDD4',
+                            topHighlight: '#FFFFFF',
+                            weaveType: 'heavy-cotton',
+                            backNote: 'منظر الظهر: جيوب خلفية واسعة بدرزات جينز واضحة واتساع مريح للساقين.',
+                            pantsStyle: 'baggy',
+                            pantsColor: '#5B7EA6',
+                            pantsShadow: '#3B597A',
+                            pantsHighlight: '#7EA4CF',
+                            shoeColor: '#F4F4F6',
+                            shoeSole: '#222222',
+                            items: [
+                                { id: 'r3-1-top', type: 'بنطلون', title: 'جينز باجي واسع — أزرق ثلجي', price: 1350, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' },
+                                { id: 'r3-1-bot', type: 'هودي', title: 'تيشيرت بوكسي قطن — أبيض', price: 690, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' },
+                                { id: 'r3-1-sho', type: 'حذاء', title: 'سنيكرز استوديو أبيض', price: 1490, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' }
+                            ]
+                        },
+                        {
+                            num: 12,
+                            label: 'كارجو زيتي',
+                            name: 'بنطلون كارجو زيتي + سويت شيرت رمادي',
+                            skin: '#8D5B3D',
+                            skinShadow: '#664029',
+                            hair: '#141210',
+                            hairStyle: 'buzz',
+                            pose: 'hands-pocket',
+                            topStyle: 'tee',
+                            topColor: '#9CA3AF',
+                            topShadow: '#707784',
+                            topHighlight: '#C4CAD4',
+                            weaveType: 'french-terry',
+                            backNote: 'منظر الظهر: جيوب كارجو خلفية وجانبية بقلاب ودرزات مقواة.',
+                            pantsStyle: 'cargo',
+                            pantsColor: '#4F5C45',
+                            pantsShadow: '#323B2B',
+                            pantsHighlight: '#6F8062',
+                            shoeColor: '#3F434A',
+                            shoeSole: '#E5E7EB',
+                            items: [
+                                { id: 'r3-2-top', type: 'بنطلون', title: 'بنطلون كارجو 6 جيوب — زيتي', price: 1290, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' },
+                                { id: 'r3-2-bot', type: 'هودي', title: 'سويت شيرت قطن — رمادي', price: 890, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' },
+                                { id: 'r3-2-sho', type: 'حذاء', title: 'سنيكرز رانر فحمي', price: 1540, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' }
+                            ]
+                        },
+                        {
+                            num: 13,
+                            label: 'بنطلون واسع أسود',
+                            name: 'بنطلون قماش واسع أسود + تيشيرت عاجي',
+                            skin: '#D59F78',
+                            skinShadow: '#AC7752',
+                            hair: '#1E1916',
+                            hairStyle: 'crop',
+                            pose: 'arms-crossed',
+                            topStyle: 'tee',
+                            topColor: '#F4F2ED',
+                            topShadow: '#C8C4BC',
+                            topHighlight: '#FFFFFF',
+                            weaveType: 'heavy-cotton',
+                            backNote: 'منظر الظهر: انسيابية قماش متماسكة من الخلف مع جيوب خلفية مبطنة.',
+                            pantsStyle: 'wide',
+                            pantsColor: '#1E2023',
+                            pantsShadow: '#0E0F11',
+                            pantsHighlight: '#373A40',
+                            shoeColor: '#18181B',
+                            shoeSole: '#3F3F46',
+                            items: [
+                                { id: 'r3-3-top', type: 'بنطلون', title: 'بنطلون واسع الساق — أسود', price: 1260, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'M' },
+                                { id: 'r3-3-bot', type: 'هودي', title: 'تيشيرت أوفرسايز — عاجي', price: 690, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'M' },
+                                { id: 'r3-3-sho', type: 'حذاء', title: 'حذاء جلد كلاسيك — أسود', price: 1650, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'M' }
+                            ]
+                        },
+                        {
+                            num: 14,
+                            label: 'بنطلون باراشوت',
+                            name: 'بنطلون باراشوت كريمي + توب رملي',
+                            skin: '#C68C65',
+                            skinShadow: '#9D6744',
+                            hair: '#1B1613',
+                            hairStyle: 'wavy',
+                            pose: 'relaxed',
+                            topStyle: 'tee',
+                            topColor: '#E5DEC9',
+                            topShadow: '#BCB39B',
+                            topHighlight: '#F8F4EA',
+                            weaveType: 'twill',
+                            backNote: 'منظر الظهر: نسيج باراشوت خفيف مع أربطة تضييق عند الكاحل ودرزة خلفية.',
+                            pantsStyle: 'parachute',
+                            pantsColor: '#D7CCB7',
+                            pantsShadow: '#AEA28B',
+                            pantsHighlight: '#F2E9D8',
+                            shoeColor: '#F4F4F6',
+                            shoeSole: '#52525B',
+                            items: [
+                                { id: 'r3-4-top', type: 'بنطلون', title: 'بنطلون باراشوت واسع — كريمي', price: 1220, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' },
+                                { id: 'r3-4-bot', type: 'هودي', title: 'سويت شيرت — رملي فاتح', price: 880, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' },
+                                { id: 'r3-4-sho', type: 'حذاء', title: 'سنيكرز رياضي أبيض', price: 1490, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' }
+                            ]
+                        },
+                        {
+                            num: 15,
+                            label: 'جينز كاربنتر',
+                            name: 'جينز كاربنتر أسود مغسول + تيشيرت فحمي',
+                            skin: '#7C4D2F',
+                            skinShadow: '#58341E',
+                            hair: '#12100E',
+                            hairStyle: 'buzz',
+                            pose: 'hands-pocket',
+                            topStyle: 'tee',
+                            topColor: '#3E4249',
+                            topShadow: '#23262B',
+                            topHighlight: '#5D636E',
+                            weaveType: 'denim',
+                            backNote: 'منظر الظهر: جيوب كاربنتر خلفية عميقة مع درزات متينة على جينز أسود مغسول.',
+                            pantsStyle: 'baggy',
+                            pantsColor: '#2B2E33',
+                            pantsShadow: '#15171A',
+                            pantsHighlight: '#474C54',
+                            shoeColor: '#F4F4F6',
+                            shoeSole: '#18181B',
+                            items: [
+                                { id: 'r3-5-top', type: 'بنطلون', title: 'جينز كاربنتر واسع — أسود مغسول', price: 1360, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'XL' },
+                                { id: 'r3-5-bot', type: 'هودي', title: 'تيشيرت ثقيل — فحمي', price: 720, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'XL' },
+                                { id: 'r3-5-sho', type: 'حذاء', title: 'سنيكرز هاي توب أبيض', price: 1560, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'XL' }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 3,
+                    code: '04',
+                    category: 'hoodies',
+                    title: 'الصف 04 — هوديز ثقيلة وأطقم شتوية',
+                    looks: [
+                        {
+                            num: 16,
+                            label: 'هودي سحاب رمادي',
+                            name: 'هودي سحاب ثقيل رمادي + بنطلون سويت',
+                            skin: '#DDAA84',
+                            skinShadow: '#B5815C',
+                            hair: '#241D18',
+                            hairStyle: 'crop',
+                            pose: 'relaxed',
+                            topStyle: 'hoodie',
+                            topColor: '#8E949E',
+                            topShadow: '#656A73',
+                            topHighlight: '#B2B8C2',
+                            weaveType: 'fleece',
+                            backNote: 'منظر الظهر: هودي سحاب ثقيل بقبعة مزدوجة منسدلة ودرزة ظهر خلفية واضحة.',
+                            pantsStyle: 'wide',
+                            pantsColor: '#757B84',
+                            pantsShadow: '#51565E',
+                            pantsHighlight: '#979EA8',
+                            shoeColor: '#F4F4F6',
+                            shoeSole: '#27272A',
+                            items: [
+                                { id: 'r4-1-top', type: 'هودي', title: 'هودي سحاب ثقيل — رمادي ستون', price: 1320, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' },
+                                { id: 'r4-1-bot', type: 'بنطلون', title: 'بنطلون سويت بانتس واسع — رمادي', price: 1120, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' },
+                                { id: 'r4-1-sho', type: 'حذاء', title: 'سنيكرز رياضي أبيض', price: 1490, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' }
+                            ]
+                        },
+                        {
+                            num: 17,
+                            label: 'هودي إسبريسو',
+                            name: 'هودي بني إسبريسو + بنطلون كارجو بيج',
+                            skin: '#945F3F',
+                            skinShadow: '#6C432A',
+                            hair: '#151210',
+                            hairStyle: 'wavy',
+                            pose: 'hands-pocket',
+                            topStyle: 'hoodie',
+                            topColor: '#5C3D2E',
+                            topShadow: '#3A241A',
+                            topHighlight: '#805743',
+                            weaveType: 'heavy-cotton',
+                            backNote: 'منظر الظهر: نسيج بني إسبريسو كثيف مع درزة كتف ساقطة وقبعة مريحة.',
+                            pantsStyle: 'cargo',
+                            pantsColor: '#C4B195',
+                            pantsShadow: '#9C8A70',
+                            pantsHighlight: '#E2D2BA',
+                            shoeColor: '#EFECE6',
+                            shoeSole: '#4B3124',
+                            items: [
+                                { id: 'r4-2-top', type: 'هودي', title: 'هودي قطن ثقيل — بني إسبريسو', price: 1290, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' },
+                                { id: 'r4-2-bot', type: 'بنطلون', title: 'بنطلون كارجو واسع — بيج', price: 1260, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' },
+                                { id: 'r4-2-sho', type: 'حذاء', title: 'سنيكرز شمواه — بني / أبيض', price: 1520, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' }
+                            ]
+                        },
+                        {
+                            num: 18,
+                            label: 'هودي كحلي',
+                            name: 'هودي كحلي ليلي + جينز باجي أزرق',
+                            skin: '#D39C76',
+                            skinShadow: '#AA7550',
+                            hair: '#1D1815',
+                            hairStyle: 'crop',
+                            pose: 'arms-crossed',
+                            topStyle: 'hoodie',
+                            topColor: '#233247',
+                            topShadow: '#121B28',
+                            topHighlight: '#3A5375',
+                            weaveType: 'french-terry',
+                            backNote: 'منظر الظهر: هودي كحلي ثقيل بقصّة واسعة وخياطة ظهر متناسقة.',
+                            pantsStyle: 'baggy',
+                            pantsColor: '#4E6E91',
+                            pantsShadow: '#324B66',
+                            pantsHighlight: '#7094BD',
+                            shoeColor: '#F4F4F6',
+                            shoeSole: '#233247',
+                            items: [
+                                { id: 'r4-3-top', type: 'هودي', title: 'هودي ثقيل — كحلي ليلي', price: 1280, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'M' },
+                                { id: 'r4-3-bot', type: 'بنطلون', title: 'جينز باجي — أزرق متوسط', price: 1340, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'M' },
+                                { id: 'r4-3-sho', type: 'حذاء', title: 'سنيكرز كلاسيك أبيض / كحلي', price: 1490, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'M' }
+                            ]
+                        },
+                        {
+                            num: 19,
+                            label: 'هودي عاجي ثقيل',
+                            name: 'هودي بوكسي عاجي + بنطلون واسع أسود',
+                            skin: '#E2B491',
+                            skinShadow: '#BA8966',
+                            hair: '#2B221C',
+                            hairStyle: 'wavy',
+                            pose: 'relaxed',
+                            topStyle: 'hoodie',
+                            topColor: '#F1EFEA',
+                            topShadow: '#C7C2B6',
+                            topHighlight: '#FFFFFF',
+                            weaveType: 'heavy-cotton',
+                            backNote: 'منظر الظهر: هودي عاجي سميك يبرز بوضوح كسرات القماش ودرزات الظهر.',
+                            pantsStyle: 'wide',
+                            pantsColor: '#1E2023',
+                            pantsShadow: '#0E0F11',
+                            pantsHighlight: '#36393F',
+                            shoeColor: '#F4F4F6',
+                            shoeSole: '#18181B',
+                            items: [
+                                { id: 'r4-4-top', type: 'هودي', title: 'هودي قطن ثقيل — عاجي', price: 1250, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' },
+                                { id: 'r4-4-bot', type: 'بنطلون', title: 'بنطلون قماش واسع — أسود', price: 1270, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' },
+                                { id: 'r4-4-sho', type: 'حذاء', title: 'سنيكرز أبيض وأسود', price: 1550, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' }
+                            ]
+                        },
+                        {
+                            num: 20,
+                            label: 'هودي مغسول',
+                            name: 'هودي فينتاج فحمي + كارجو رمادي',
+                            skin: '#815033',
+                            skinShadow: '#5B3620',
+                            hair: '#12100E',
+                            hairStyle: 'buzz',
+                            pose: 'hands-pocket',
+                            topStyle: 'hoodie',
+                            topColor: '#3D4047',
+                            topShadow: '#222429',
+                            topHighlight: '#5C616C',
+                            weaveType: 'fleece',
+                            backNote: 'منظر الظهر: تأثير غسيل فينتاج ناعم مع قبعة مزدوجة وحافة مضلعة سميكة.',
+                            pantsStyle: 'cargo',
+                            pantsColor: '#5E636C',
+                            pantsShadow: '#3F434A',
+                            pantsHighlight: '#808792',
+                            shoeColor: '#3F434A',
+                            shoeSole: '#E5E7EB',
+                            items: [
+                                { id: 'r4-5-top', type: 'هودي', title: 'هودي مغسول ثقيل — فحمي', price: 1340, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'XL' },
+                                { id: 'r4-5-bot', type: 'بنطلون', title: 'بنطلون كارجو واسع — رمادي', price: 1290, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'XL' },
+                                { id: 'r4-5-sho', type: 'حذاء', title: 'سنيكرز رانر فحمي', price: 1590, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'XL' }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 4,
+                    code: '05',
+                    category: 'jackets',
+                    title: 'الصف 05 — جواكت شتوية وإطلالات متكاملة',
+                    looks: [
+                        {
+                            num: 21,
+                            label: 'جاكيت جلد أسود',
+                            name: 'جاكيت جلد أسود + جينز باجي داكن',
+                            skin: '#DAA882',
+                            skinShadow: '#B27E59',
+                            hair: '#1E1814',
+                            hairStyle: 'crop',
+                            pose: 'arms-crossed',
+                            topStyle: 'jacket',
+                            topColor: '#1A1B1E',
+                            topShadow: '#0B0C0E',
+                            topHighlight: '#3D414A',
+                            weaveType: 'leather',
+                            backNote: 'منظر الظهر: ملمس جلد ناعم بدرزة ظهر سفلية وياقة خلفية متماسكة.',
+                            pantsStyle: 'baggy',
+                            pantsColor: '#3C5673',
+                            pantsShadow: '#24364A',
+                            pantsHighlight: '#5A799C',
+                            shoeColor: '#18181B',
+                            shoeSole: '#3F3F46',
+                            items: [
+                                { id: 'r5-1-top', type: 'جاكيت', title: 'جاكيت جلد أوفرسايز — أسود', price: 2490, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' },
+                                { id: 'r5-1-bot', type: 'بنطلون', title: 'جينز باجي — أزرق داكن', price: 1340, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' },
+                                { id: 'r5-1-sho', type: 'حذاء', title: 'بوت جلد كلاسيك — أسود', price: 1850, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' }
+                            ]
+                        },
+                        {
+                            num: 22,
+                            label: 'جاكيت بافر',
+                            name: 'جاكيت بافر شتوي أسود + بنطلون واسع',
+                            skin: '#905C3D',
+                            skinShadow: '#694028',
+                            hair: '#131110',
+                            hairStyle: 'buzz',
+                            pose: 'hands-pocket',
+                            topStyle: 'puffer',
+                            topColor: '#1E2024',
+                            topShadow: '#0E0F12',
+                            topHighlight: '#3E434D',
+                            weaveType: 'puffer',
+                            backNote: 'منظر الظهر: غرف عزل حراري أفقية منفوخة بانتظام مع ياقة عالية دافئة.',
+                            pantsStyle: 'wide',
+                            pantsColor: '#383B42',
+                            pantsShadow: '#202227',
+                            pantsHighlight: '#555A64',
+                            shoeColor: '#272A30',
+                            shoeSole: '#E4E4E7',
+                            items: [
+                                { id: 'r5-2-top', type: 'جاكيت', title: 'جاكيت بافر شتوي — أسود مطفي', price: 2250, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' },
+                                { id: 'r5-2-bot', type: 'بنطلون', title: 'بنطلون واسع شتوي — فحمي', price: 1120, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' },
+                                { id: 'r5-2-sho', type: 'حذاء', title: 'سنيكرز شتوي متين', price: 1690, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' }
+                            ]
+                        },
+                        {
+                            num: 23,
+                            label: 'جاكيت صوف',
+                            name: 'جاكيت صوف رمادي + بنطلون واسع رمادي',
+                            skin: '#D6A17A',
+                            skinShadow: '#AE7953',
+                            hair: '#221B16',
+                            hairStyle: 'wavy',
+                            pose: 'relaxed',
+                            topStyle: 'jacket',
+                            topColor: '#565A62',
+                            topShadow: '#35383E',
+                            topHighlight: '#7B808C',
+                            weaveType: 'wool',
+                            backNote: 'منظر الظهر: نسيج صوف شتوي كثيف بقصّة مستقيمة ودرزة ظهر خلفية واضحة.',
+                            pantsStyle: 'wide',
+                            pantsColor: '#6B707A',
+                            pantsShadow: '#484C54',
+                            pantsHighlight: '#8E94A0',
+                            shoeColor: '#18181B',
+                            shoeSole: '#27272A',
+                            items: [
+                                { id: 'r5-3-top', type: 'جاكيت', title: 'جاكيت صوف شتوي — رمادي فحمي', price: 2350, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'M' },
+                                { id: 'r5-3-bot', type: 'بنطلون', title: 'بنطلون قماش واسع — رمادي', price: 1290, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'M' },
+                                { id: 'r5-3-sho', type: 'حذاء', title: 'حذاء جلد أسود', price: 1750, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'M' }
+                            ]
+                        },
+                        {
+                            num: 24,
+                            label: 'جاكيت شيربا',
+                            name: 'جاكيت شيربا كريمي + جينز باجي أزرق',
+                            skin: '#C78E67',
+                            skinShadow: '#9E6945',
+                            hair: '#1A1512',
+                            hairStyle: 'crop',
+                            pose: 'hands-pocket',
+                            topStyle: 'puffer',
+                            topColor: '#EAE3D2',
+                            topShadow: '#C2B8A2',
+                            topHighlight: '#FAF7F0',
+                            weaveType: 'sherpa',
+                            backNote: 'منظر الظهر: ملمس شيربا شتوي ناعم مع درزات تحدد الكتفين والظهر بوضوح.',
+                            pantsStyle: 'baggy',
+                            pantsColor: '#507196',
+                            pantsShadow: '#334C69',
+                            pantsHighlight: '#7297C2',
+                            shoeColor: '#F4F4F6',
+                            shoeSole: '#27272A',
+                            items: [
+                                { id: 'r5-4-top', type: 'جاكيت', title: 'جاكيت شيربا شتوي — كريمي', price: 1920, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' },
+                                { id: 'r5-4-bot', type: 'بنطلون', title: 'جينز باجي — أزرق كلاسيك', price: 1320, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' },
+                                { id: 'r5-4-sho', type: 'حذاء', title: 'سنيكرز أبيض كلاسيك', price: 1490, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'L' }
+                            ]
+                        },
+                        {
+                            num: 25,
+                            label: 'جاكيت فارسيتي',
+                            name: 'جاكيت فارسيتي أسود + كارجو أسود',
+                            skin: '#7D4E30',
+                            skinShadow: '#58351E',
+                            hair: '#110F0E',
+                            hairStyle: 'buzz',
+                            pose: 'arms-crossed',
+                            topStyle: 'bomber',
+                            topColor: '#1D1F23',
+                            topShadow: '#0E0F12',
+                            topHighlight: '#3E424B',
+                            weaveType: 'wool',
+                            backNote: 'منظر الظهر: جاكيت فارسيتي شتوي بدرزة ظهر وسطية وحافة مضلعة سميكة.',
+                            pantsStyle: 'cargo',
+                            pantsColor: '#25272C',
+                            pantsShadow: '#131417',
+                            pantsHighlight: '#41454E',
+                            shoeColor: '#F4F4F6',
+                            shoeSole: '#18181B',
+                            items: [
+                                { id: 'r5-5-top', type: 'جاكيت', title: 'جاكيت فارسيتي شتوي — أسود', price: 2150, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'XL' },
+                                { id: 'r5-5-bot', type: 'بنطلون', title: 'بنطلون كارجو واسع — أسود', price: 1290, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'XL' },
+                                { id: 'r5-5-sho', type: 'حذاء', title: 'سنيكرز هاي توب أبيض / أسود', price: 1590, sizes: ['S', 'M', 'L', 'XL', 'XXL'], size: 'XL' }
+                            ]
+                        }
+                    ]
+                }
+            ];
+
+            // -----------------------------------------------------------------
+            // 2) توليد أنماط نسيج إجرائية واقعية للأقمشة (Weave & Grain Patterns)
+            // -----------------------------------------------------------------
+            const fabricPatterns = {};
+
+            function createFabricPattern(ctx, type, baseHex, shadeHex) {
+                const key = type + '|' + baseHex + '|' + shadeHex;
+                if (fabricPatterns[key]) return fabricPatterns[key];
+
+                const pCanvas = document.createElement('canvas');
+                const size = 24;
+                pCanvas.width = size;
+                pCanvas.height = size;
+                const pCtx = pCanvas.getContext('2d');
+
+                pCtx.fillStyle = baseHex;
+                pCtx.fillRect(0, 0, size, size);
+
+                // حبيبات نسيج دقيقة (Micro-weave grain)
+                let seed = 1337;
+                for (let i = 0; i < key.length; i++) {
+                    seed = (seed * 31 + key.charCodeAt(i)) % 999983;
+                }
+                function rand() {
+                    seed = (seed * 16807) % 2147483647;
+                    return (seed - 1) / 2147483646;
+                }
+
+                if (type === 'denim' || type === 'twill') {
+                    // نسيج قطري (Twill / Denim diagonal weave)
+                    pCtx.strokeStyle = shadeHex;
+                    pCtx.globalAlpha = 0.24;
+                    pCtx.lineWidth = 1.2;
+                    for (let d = -size; d < size * 2; d += 4) {
+                        pCtx.beginPath();
+                        pCtx.moveTo(d, 0);
+                        pCtx.lineTo(d + size, size);
+                        pCtx.stroke();
+                    }
+                } else if (type === 'french-terry' || type === 'fleece') {
+                    // غرز تريكو وفليس مترابطة
+                    pCtx.strokeStyle = shadeHex;
+                    pCtx.globalAlpha = 0.18;
+                    pCtx.lineWidth = 1;
+                    for (let y = 2; y < size; y += 4) {
+                        for (let x = 2; x < size; x += 4) {
+                            pCtx.beginPath();
+                            pCtx.arc(x, y, 1.4, 0, Math.PI * 1.3);
+                            pCtx.stroke();
+                        }
+                    }
+                } else if (type === 'sherpa') {
+                    // وبر شيربا كثيف
+                    for (let i = 0; i < 36; i++) {
+                        pCtx.fillStyle = rand() > 0.45 ? '#FFFFFF' : shadeHex;
+                        pCtx.globalAlpha = 0.22;
+                        pCtx.beginPath();
+                        pCtx.arc(rand() * size, rand() * size, 1.6 + rand() * 1.4, 0, Math.PI * 2);
+                        pCtx.fill();
+                    }
+                } else if (type === 'leather') {
+                    // ملمس جلد طبيعي ناعم
+                    for (let i = 0; i < 42; i++) {
+                        pCtx.fillStyle = shadeHex;
+                        pCtx.globalAlpha = 0.14;
+                        pCtx.beginPath();
+                        pCtx.ellipse(rand() * size, rand() * size, 1.4, 0.9, rand() * Math.PI, 0, Math.PI * 2);
+                        pCtx.fill();
+                    }
+                }
+
+                // ذرات خيط دقيقة تضيف واقعية قماشية على جميع الأقمشة
+                for (let n = 0; n < 48; n++) {
+                    pCtx.fillStyle = n % 2 === 0 ? 'rgba(255,255,255,0.09)' : 'rgba(0,0,0,0.09)';
+                    pCtx.globalAlpha = 1;
+                    pCtx.fillRect(Math.floor(rand() * size), Math.floor(rand() * size), 1.2, 1.2);
+                }
+
+                const pat = ctx.createPattern(pCanvas, 'repeat');
+                fabricPatterns[key] = pat;
+                return pat;
+            }
+
+            // -----------------------------------------------------------------
+            // 3) حالة التطبيق: التدوير، التركيز، الدوران 360°، والسلة
+            // -----------------------------------------------------------------
+            const appState = {
+                centerIdx: [2, 2, 2, 2, 2],
+                focusedRow: null,
+                yaw: {}, // key: `${rowIdx}-${lookIdx}` -> degrees (-180..180)
+                panelOpen: false,
+                bag: [],
+                promoApplied: false
+            };
+
+            const slotAnim = ROWS.map(function (row) {
+                return row.looks.map(function (_, i) {
+                    const rel = i - 2;
+                    return {
+                        x: rel * 170,
+                        scale: 1 - Math.abs(rel) * 0.08,
+                        y: -Math.abs(rel) * 5,
+                        blur: 0,
+                        alpha: 1,
+                        hit: { cx: 0, bottomY: 0, w: 120, h: 340 }
+                    };
+                });
+            });
+
+            function getYaw(r, l) {
+                return appState.yaw[r + '-' + l] || 0;
+            }
+
+            function setYaw(r, l, deg) {
+                let norm = ((deg + 180) % 360 + 360) % 360 - 180;
+                if (Math.abs(norm) < 1.5) norm = 0;
+                appState.yaw[r + '-' + l] = Math.round(norm);
+                if (appState.focusedRow === r && appState.centerIdx[r] === l) {
+                    syncPanelUI(r, l);
+                }
+            }
+
+            window.setFocusedYaw = function (deg) {
+                if (appState.focusedRow === null) return;
+                setYaw(appState.focusedRow, appState.centerIdx[appState.focusedRow], deg);
+            };
+
+            // -----------------------------------------------------------------
+            // 4) بناء الصفوف الخمسة وتهيئة Canvas لكل صف
+            // -----------------------------------------------------------------
+            const stageCanvases = [];
+
+            function initRows() {
+                const container = document.getElementById('rows-container');
+                let html = '';
+
+                for (let r = 0; r < ROWS.length; r++) {
+                    const row = ROWS[r];
+                    html += `
+                    <section id="row-section-${r}" class="w-full border-b border-zinc-100 pb-3">
+                        <div class="max-w-[1440px] mx-auto px-4 sm:px-8 pt-2 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <span class="px-2.5 py-0.5 rounded-full bg-[#111111] text-white font-grotesk text-xs font-bold">${row.code}</span>
+                                <h2 class="font-cairo text-base sm:text-xl font-black text-[#111111]">${row.title}</h2>
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    id="row-reset-btn-${r}"
+                                    onclick="exitFocusToAll()"
+                                    class="hidden items-center px-3 py-1 rounded-full bg-[#111111] hover:bg-zinc-800 text-white text-xs font-extrabold transition-colors"
+                                >
+                                    رجوع للكل
+                                </button>
+
+                                <div class="flex items-center gap-1 bg-zinc-100 p-1 rounded-full">
+                                    <button
+                                        type="button"
+                                        onclick="orbitRow(${r}, -1)"
+                                        aria-label="تدوير الصف لليمين"
+                                        class="w-8 h-8 rounded-full bg-white hover:bg-[#111111] text-zinc-800 hover:text-white flex items-center justify-center text-xs font-bold transition-colors"
+                                    >
+                                        →
+                                    </button>
+                                    <span id="row-pos-${r}" class="font-grotesk text-xs font-bold text-zinc-700 px-2">3 / 5</span>
+                                    <button
+                                        type="button"
+                                        onclick="orbitRow(${r}, 1)"
+                                        aria-label="تدوير الصف لليسار"
+                                        class="w-8 h-8 rounded-full bg-white hover:bg-[#111111] text-zinc-800 hover:text-white flex items-center justify-center text-xs font-bold transition-colors"
+                                    >
+                                        ←
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="relative w-full bg-white">
+                            <canvas id="stage-canvas-${r}" class="studio-stage-canvas"></canvas>
+
+                            <div class="flex items-center justify-center gap-1.5 pb-1">
+                                ${row.looks.map(function (lk, idx) {
+                                    return `
+                                    <button
+                                        type="button"
+                                        id="row-dot-${r}-${idx}"
+                                        onclick="focusDot(${r}, ${idx})"
+                                        aria-label="${lk.label}"
+                                        class="h-1.5 rounded-full transition-all duration-300 ${idx === 2 ? 'w-6 bg-[#111111]' : 'w-1.5 bg-zinc-300 hover:bg-zinc-500'}"
+                                    ></button>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    </section>
+                    `;
+                }
+
+                container.innerHTML = html;
+
+                for (let r = 0; r < ROWS.length; r++) {
+                    const canvas = document.getElementById('stage-canvas-' + r);
+                    const ctx = canvas.getContext('2d');
+                    stageCanvases.push({ canvas: canvas, ctx: ctx, w: 0, h: 0, dpr: 1 });
+                    bindStageEvents(r, canvas);
+                }
+
+                resizeCanvases();
+            }
+
+            function resizeCanvases() {
+                for (let r = 0; r < stageCanvases.length; r++) {
+                    const item = stageCanvases[r];
+                    const rect = item.canvas.getBoundingClientRect();
+                    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                    item.w = Math.max(300, Math.floor(rect.width));
+                    item.h = Math.max(380, Math.floor(rect.height));
+                    item.dpr = dpr;
+                    item.canvas.width = Math.floor(item.w * dpr);
+                    item.canvas.height = Math.floor(item.h * dpr);
+                }
+            }
+
+            // -----------------------------------------------------------------
+            // 5) التفاعل باللمس والماوس: السحب، التركيز، ودوران 360° للأمام/الخلف
+            // -----------------------------------------------------------------
+            const gesture = {
+                row: null,
+                mode: null, // 'orbit' أو 'turn360'
+                lookIdx: null,
+                startX: 0,
+                startYaw: 0,
+                moved: 0
+            };
+
+            function findHitFigure(rowIdx, px, py) {
+                const slots = slotAnim[rowIdx];
+                const sorted = [0, 1, 2, 3, 4].sort(function (a, b) {
+                    return slots[b].scale - slots[a].scale;
+                });
+                for (let i = 0; i < sorted.length; i++) {
+                    const idx = sorted[i];
+                    const h = slots[idx].hit;
+                    if (
+                        px >= h.cx - h.w * 0.52 &&
+                        px <= h.cx + h.w * 0.52 &&
+                        py >= h.bottomY - h.h &&
+                        py <= h.bottomY + 12
+                    ) {
+                        return idx;
+                    }
+                }
+                return null;
+            }
+
+            function bindStageEvents(rowIdx, canvas) {
+                canvas.addEventListener('pointerdown', function (e) {
+                    const rect = canvas.getBoundingClientRect();
+                    const px = e.clientX - rect.left;
+                    const py = e.clientY - rect.top;
+                    const hitIdx = findHitFigure(rowIdx, px, py);
+
+                    canvas.setPointerCapture?.(e.pointerId);
+
+                    if (appState.focusedRow === rowIdx && hitIdx === appState.centerIdx[rowIdx]) {
+                        gesture.row = rowIdx;
+                        gesture.mode = 'turn360';
+                        gesture.lookIdx = hitIdx;
+                        gesture.startX = e.clientX;
+                        gesture.startYaw = getYaw(rowIdx, hitIdx);
+                        gesture.moved = 0;
+                    } else {
+                        gesture.row = rowIdx;
+                        gesture.mode = 'orbit';
+                        gesture.lookIdx = hitIdx;
+                        gesture.startX = e.clientX;
+                        gesture.startYaw = 0;
+                        gesture.moved = 0;
+                    }
+                });
+
+                canvas.addEventListener('pointermove', function (e) {
+                    if (gesture.row !== rowIdx) return;
+                    const dx = e.clientX - gesture.startX;
+                    gesture.moved = Math.max(gesture.moved, Math.abs(dx));
+
+                    if (gesture.mode === 'turn360') {
+                        setYaw(rowIdx, gesture.lookIdx, gesture.startYaw + dx * 0.95);
+                    }
+                });
+
+                canvas.addEventListener('pointerup', function (e) {
+                    if (gesture.row !== rowIdx) return;
+                    const dx = e.clientX - gesture.startX;
+                    const wasDragged = gesture.moved > 7;
+                    const hitIdx = gesture.lookIdx;
+                    const mode = gesture.mode;
+
+                    gesture.row = null;
+                    gesture.mode = null;
+
+                    if (mode === 'turn360') {
+                        if (!wasDragged && hitIdx !== null) {
+                            openLookPanel(rowIdx, hitIdx);
+                        }
+                        return;
+                    }
+
+                    if (wasDragged) {
+                        if (Math.abs(dx) > 36) {
+                            const step = dx > 0 ? -1 : 1;
+                            if (appState.focusedRow === rowIdx) {
+                                stepFocused(step);
+                            } else {
+                                orbitRow(rowIdx, step);
+                            }
+                        }
+                        return;
+                    }
+
+                    if (hitIdx !== null) {
+                        enterFocus(rowIdx, hitIdx);
+                    } else if (appState.focusedRow === rowIdx) {
+                        exitFocusToAll();
+                    }
+                });
+
+                canvas.addEventListener('pointercancel', function () {
+                    gesture.row = null;
+                    gesture.mode = null;
+                });
+            }
+
+            // -----------------------------------------------------------------
+            // 6) دوال التنقل والتركيز والفئات
+            // -----------------------------------------------------------------
+            window.orbitRow = function (rowIdx, delta) {
+                appState.centerIdx[rowIdx] = (appState.centerIdx[rowIdx] + delta + 5) % 5;
+                refreshRowIndicators(rowIdx);
+                if (appState.focusedRow === rowIdx) {
+                    syncPanelUI(rowIdx, appState.centerIdx[rowIdx]);
+                }
+            };
+
+            window.focusDot = function (rowIdx, lookIdx) {
+                enterFocus(rowIdx, lookIdx);
+            };
+
+            function enterFocus(rowIdx, lookIdx) {
+                appState.focusedRow = rowIdx;
+                appState.centerIdx[rowIdx] = lookIdx;
+                refreshRowIndicators(rowIdx);
+                openLookPanel(rowIdx, lookIdx);
+            }
+
+            function stepFocused(delta) {
+                if (appState.focusedRow === null) return;
+                const r = appState.focusedRow;
+                appState.centerIdx[r] = (appState.centerIdx[r] + delta + 5) % 5;
+                refreshRowIndicators(r);
+                syncPanelUI(r, appState.centerIdx[r]);
+            }
+
+            window.exitFocusToAll = function () {
+                appState.focusedRow = null;
+                closeLookPanel();
+                for (let r = 0; r < ROWS.length; r++) {
+                    refreshRowIndicators(r);
+                }
+            };
+
+            window.resetAllView = function () {
+                exitFocusToAll();
+                setActiveCategoryPill('all');
+            };
+
+            window.jumpToCategory = function (cat) {
+                setActiveCategoryPill(cat);
+                let targetRow = 0;
+                if (cat === 'hoodies') targetRow = 0;
+                else if (cat === 'jackets') targetRow = 1;
+                else if (cat === 'pants') targetRow = 2;
+
+                const sec = document.getElementById('row-section-' + targetRow);
+                if (sec) {
+                    sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            };
+
+            function setActiveCategoryPill(cat) {
+                const map = { all: 0, hoodies: 1, jackets: 2, pants: 3 };
+                const activeIdx = map[cat] ?? 0;
+                const pills = document.querySelectorAll('.cat-pill');
+                pills.forEach(function (btn, idx) {
+                    btn.className = (idx === activeIdx)
+                        ? 'cat-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-[#111111] text-white whitespace-nowrap transition-colors'
+                        : 'cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold text-zinc-600 bg-zinc-100 hover:bg-zinc-200 hover:text-[#111111] whitespace-nowrap transition-colors';
+                });
+            }
+
+            function refreshRowIndicators(rowIdx) {
+                const c = appState.centerIdx[rowIdx];
+                const posEl = document.getElementById('row-pos-' + rowIdx);
+                if (posEl) posEl.textContent = (c + 1) + ' / 5';
+
+                for (let i = 0; i < 5; i++) {
+                    const dot = document.getElementById('row-dot-' + rowIdx + '-' + i);
+                    if (dot) {
+                        dot.className = (i === c)
+                            ? 'h-1.5 rounded-full transition-all duration-300 w-6 bg-[#111111]'
+                            : 'h-1.5 rounded-full transition-all duration-300 w-1.5 bg-zinc-300 hover:bg-zinc-500';
+                    }
+                }
+
+                const resetBtn = document.getElementById('row-reset-btn-' + rowIdx);
+                if (resetBtn) {
+                    if (appState.focusedRow === rowIdx) {
+                        resetBtn.classList.remove('hidden');
+                        resetBtn.classList.add('inline-flex');
+                    } else {
+                        resetBtn.classList.add('hidden');
+                        resetBtn.classList.remove('inline-flex');
+                    }
+                }
+            }
+
+            // -----------------------------------------------------------------
+            // 7) رسم الشخصية والملابس بتفاصيل استوديو عالية الواقعية (أمام/خلف)
+            // -----------------------------------------------------------------
+            function drawDetailedStudioLook(ctx, look, cx, bottomY, scale, yawDeg) {
+                const rad = (yawDeg * Math.PI) / 180;
+                const cosA = Math.cos(rad);
+                const sinA = Math.sin(rad);
+
+                // عرض الجسم الظاهري مع الدوران الأفقي + إزاحة جانبية طبيعية
+                const wScale = 0.64 + 0.36 * Math.abs(cosA);
+                const backBlend = Math.max(0, Math.min(1, (-cosA + 0.1) / 1.1));
+                const frontBlend = 1 - backBlend;
+                const parallaxX = sinA * 15;
+
+                const topPat = createFabricPattern(ctx, look.weaveType, look.topColor, look.topShadow);
+                const pantsPat = createFabricPattern(ctx, look.pantsStyle === 'baggy' ? 'denim' : look.weaveType, look.pantsColor, look.pantsShadow);
+
+                ctx.save();
+                ctx.translate(cx, bottomY);
+                ctx.scale(scale, scale);
+
+                // ظل ملامس واقعي ناعم على الأرضية البيضاء (#FFFFFF)
+                const shadowGrad = ctx.createRadialGradient(0, 2, 4, 0, 2, 54 * wScale);
+                shadowGrad.addColorStop(0, 'rgba(17, 17, 17, 0.24)');
+                shadowGrad.addColorStop(0.65, 'rgba(17, 17, 17, 0.08)');
+                shadowGrad.addColorStop(1, 'rgba(17, 17, 17, 0)');
+                ctx.fillStyle = shadowGrad;
+                ctx.beginPath();
+                ctx.ellipse(0, 2, 54 * wScale, 8.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // نسب الجسم البشري الواقعية
+                const footY = -4;
+                const ankleY = -16;
+                const kneeY = -84;
+                const hipY = -152;
+                const waistY = -172;
+                const shoulderY = -246;
+                const neckY = -266;
+                const headY = -297;
+
+                const legSpread = 18 * wScale;
+                const legW = (look.pantsStyle === 'baggy' ? 21 : (look.pantsStyle === 'wide' ? 18 : 16)) * wScale;
+
+                // --- 1) البنطلون (الساق اليسرى واليمنى مع ثنيات القماش والدرزات) ---
+                function drawLeg(baseX, isRight) {
+                    const x0 = baseX + parallaxX * 0.3;
+                    const flare = (look.pantsStyle === 'baggy' || look.pantsStyle === 'parachute') ? 1.22 : (look.pantsStyle === 'wide' ? 1.12 : 0.96);
+
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.moveTo(x0 - legW * 0.92, hipY);
+                    ctx.quadraticCurveTo(x0 - legW * flare, kneeY, x0 - legW * flare * 1.04, ankleY);
+                    ctx.lineTo(x0 + legW * flare * 1.04, ankleY);
+                    ctx.quadraticCurveTo(x0 + legW * flare, kneeY, x0 + legW * 0.92, hipY);
+                    ctx.closePath();
+
+                    ctx.fillStyle = pantsPat;
+                    ctx.fill();
+
+                    // تظليل أسطواني وإضاءة استوديو ناعمة على الساق
+                    const legGrad = ctx.createLinearGradient(x0 - legW * flare, 0, x0 + legW * flare, 0);
+                    legGrad.addColorStop(0, 'rgba(0,0,0,0.22)');
+                    legGrad.addColorStop(0.35, 'rgba(255,255,255,0.12)');
+                    legGrad.addColorStop(0.75, 'rgba(0,0,0,0.06)');
+                    legGrad.addColorStop(1, 'rgba(0,0,0,0.26)');
+                    ctx.fillStyle = legGrad;
+                    ctx.fill();
+
+                    // درزة جانبية ودرزة أمامية/خلفية
+                    ctx.strokeStyle = look.pantsShadow;
+                    ctx.lineWidth = 1.1;
+                    ctx.stroke();
+
+                    // طيات وثنيات حول الركبة وأعلى الحذاء
+                    ctx.strokeStyle = 'rgba(0,0,0,0.22)';
+                    ctx.lineWidth = 1.3;
+                    ctx.beginPath();
+                    ctx.moveTo(x0 - legW * 0.65, kneeY - 6);
+                    ctx.quadraticCurveTo(x0, kneeY + 3, x0 + legW * 0.65, kneeY - 5);
+                    ctx.moveTo(x0 - legW * 0.85, ankleY - 12);
+                    ctx.quadraticCurveTo(x0, ankleY - 5, x0 + legW * 0.85, ankleY - 11);
+                    ctx.stroke();
+
+                    // جيوب كارجو جانبية
+                    if (look.pantsStyle === 'cargo' || look.pantsStyle === 'parachute') {
+                        const pocketX = isRight ? (x0 + legW * 0.45) : (x0 - legW * 1.15);
+                        ctx.fillStyle = pantsPat;
+                        ctx.strokeStyle = look.pantsShadow;
+                        ctx.lineWidth = 1.2;
+                        ctx.beginPath();
+                        ctx.roundRect(pocketX, kneeY - 18, legW * 0.72, 28, 3);
+                        ctx.fill();
+                        ctx.stroke();
+
+                        // قلاب الجيب
+                        ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+                        ctx.beginPath();
+                        ctx.moveTo(pocketX + 2, kneeY - 12);
+                        ctx.lineTo(pocketX + legW * 0.72 - 2, kneeY - 12);
+                        ctx.stroke();
+                    }
+
+                    // جيوب خلفية عند رؤية الظهر (backBlend)
+                    if (backBlend > 0.25) {
+                        ctx.save();
+                        ctx.globalAlpha = Math.min(1, backBlend * 1.1);
+                        ctx.strokeStyle = look.pantsShadow;
+                        ctx.lineWidth = 1.4;
+                        ctx.beginPath();
+                        ctx.roundRect(x0 - legW * 0.65, hipY + 12, legW * 1.3, 24, 3);
+                        ctx.stroke();
+                        // درزة الجيب العلوية
+                        ctx.strokeStyle = 'rgba(255,255,255,0.24)';
+                        ctx.beginPath();
+                        ctx.moveTo(x0 - legW * 0.55, hipY + 15);
+                        ctx.lineTo(x0 + legW * 0.55, hipY + 15);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    ctx.restore();
+                }
+
+                drawLeg(-legSpread, false);
+                drawLeg(legSpread, true);
+
+                // حزام خصر البنطلون
+                const waistHalfW = legSpread + legW * 0.95;
+                ctx.fillStyle = pantsPat;
+                ctx.strokeStyle = look.pantsShadow;
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(-waistHalfW + parallaxX * 0.3, hipY - 9, waistHalfW * 2, 11, 3);
+                ctx.fill();
+                ctx.stroke();
+
+                // --- 2) الأحذية بتفاصيل النعل واللسان والأربطة ---
+                [-legSpread + parallaxX * 0.3, legSpread + parallaxX * 0.3].forEach(function (sx) {
+                    const shoeW = 36 * wScale;
+                    ctx.save();
+
+                    // نعل الحذاء
+                    ctx.fillStyle = look.shoeSole;
+                    ctx.beginPath();
+                    ctx.roundRect(sx - shoeW * 0.52, footY - 4.5, shoeW * 1.04, 5, 2.5);
+                    ctx.fill();
+
+                    // جسم الحذاء العلوي
+                    ctx.fillStyle = look.shoeColor;
+                    ctx.strokeStyle = 'rgba(24, 24, 27, 0.35)';
+                    ctx.lineWidth = 1.1;
+                    ctx.beginPath();
+                    ctx.moveTo(sx - shoeW * 0.46, ankleY - 1);
+                    ctx.quadraticCurveTo(sx, ankleY - 5, sx + shoeW * 0.48, ankleY + 1);
+                    ctx.lineTo(sx + shoeW * 0.52, footY - 4);
+                    ctx.lineTo(sx - shoeW * 0.52, footY - 4);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // أربطة الحذاء من الأمام
+                    if (frontBlend > 0.25) {
+                        ctx.save();
+                        ctx.globalAlpha = frontBlend;
+                        ctx.strokeStyle = '#52525B';
+                        ctx.lineWidth = 1.1;
+                        ctx.beginPath();
+                        ctx.moveTo(sx - 5 * wScale, ankleY - 2);
+                        ctx.lineTo(sx + 5 * wScale, ankleY - 1);
+                        ctx.moveTo(sx - 4 * wScale, ankleY + 1.5);
+                        ctx.lineTo(sx + 4 * wScale, ankleY + 2.5);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    ctx.restore();
+                });
+
+                // --- 3) الذراعان والكفان (بحسب الوضعية pose) ---
+                const chestHalfW = (look.topStyle === 'puffer' || look.topStyle === 'bomber') ? 40 * wScale : 35 * wScale;
+                const sleeveEndY = hipY - 2;
+
+                function drawArm(side) {
+                    // side: -1 يسار، +1 يمين
+                    const sX = side * (chestHalfW - 2) + parallaxX * 0.25;
+                    let endX = side * (chestHalfW + 13 * wScale) + parallaxX * 0.25;
+                    let endY = sleeveEndY;
+
+                    if (look.pose === 'hands-pocket') {
+                        endX = side * (chestHalfW * 0.52) + parallaxX * 0.25;
+                        endY = waistY + 14;
+                    } else if (look.pose === 'arms-crossed') {
+                        endX = -side * (chestHalfW * 0.35) + parallaxX * 0.25;
+                        endY = shoulderY + 46;
+                    }
+
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.moveTo(sX, shoulderY + 3);
+                    ctx.quadraticCurveTo(sX + side * 12 * wScale, (shoulderY + endY) * 0.5, endX - 9 * wScale, endY);
+                    ctx.lineTo(endX + 9 * wScale, endY + 2);
+                    ctx.quadraticCurveTo(sX + side * 18 * wScale + 8 * wScale, (shoulderY + endY) * 0.5, sX + side * 11 * wScale, shoulderY + 14);
+                    ctx.closePath();
+
+                    ctx.fillStyle = topPat;
+                    ctx.fill();
+
+                    // تظليل الكم
+                    ctx.fillStyle = side < 0 ? 'rgba(0,0,0,0.18)' : 'rgba(255,255,255,0.08)';
+                    ctx.fill();
+
+                    ctx.strokeStyle = look.topShadow;
+                    ctx.lineWidth = 1.2;
+                    ctx.stroke();
+
+                    // إسورة الكم المضلعة (Ribbed cuff)
+                    ctx.strokeStyle = look.topShadow;
+                    ctx.lineWidth = 2.4;
+                    ctx.beginPath();
+                    ctx.moveTo(endX - 8 * wScale, endY + 1);
+                    ctx.lineTo(endX + 8 * wScale, endY + 2);
+                    ctx.stroke();
+
+                    // كف اليد بلون البشرة والتظليل
+                    if (look.pose !== 'hands-pocket') {
+                        ctx.fillStyle = look.skin;
+                        ctx.strokeStyle = look.skinShadow;
+                        ctx.lineWidth = 1.1;
+                        ctx.beginPath();
+                        ctx.ellipse(endX, endY + 9, 6.2 * wScale, 8.2, side * 0.15, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+                    }
+
+                    ctx.restore();
+                }
+
+                if (look.pose === 'arms-crossed') {
+                    drawArm(-1);
+                    drawArm(1);
+                } else {
+                    drawArm(-1);
+                    drawArm(1);
+                }
+
+                // --- 4) الجذع (هودي / جاكيت / بامبر / بافر / تيشيرت) ---
+                const topBottom = (look.topStyle === 'tee') ? hipY - 12 : hipY + 4;
+                const topX = parallaxX * 0.25;
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(topX - chestHalfW, shoulderY);
+                ctx.quadraticCurveTo(topX, shoulderY - 7, topX + chestHalfW, shoulderY);
+                ctx.lineTo(topX + chestHalfW * 0.94, topBottom);
+                ctx.quadraticCurveTo(topX, topBottom + 4, topX - chestHalfW * 0.94, topBottom);
+                ctx.closePath();
+
+                ctx.fillStyle = topPat;
+                ctx.fill();
+
+                // إضاءة الاستوديو الجانبية على القطعة
+                const torsoShade = ctx.createLinearGradient(topX - chestHalfW, 0, topX + chestHalfW, 0);
+                torsoShade.addColorStop(0, 'rgba(0,0,0,0.22)');
+                torsoShade.addColorStop(0.32, 'rgba(255,255,255,0.14)');
+                torsoShade.addColorStop(0.75, 'rgba(0,0,0,0.05)');
+                torsoShade.addColorStop(1, 'rgba(0,0,0,0.25)');
+                ctx.fillStyle = torsoShade;
+                ctx.fill();
+
+                ctx.strokeStyle = look.topShadow;
+                ctx.lineWidth = 1.3;
+                ctx.stroke();
+
+                // حافة سفلية مضلعة (Ribbed hem)
+                if (look.topStyle !== 'tee') {
+                    ctx.strokeStyle = look.topShadow;
+                    ctx.lineWidth = 3.2;
+                    ctx.beginPath();
+                    ctx.moveTo(topX - chestHalfW * 0.93, topBottom - 2);
+                    ctx.quadraticCurveTo(topX, topBottom + 2, topX + chestHalfW * 0.93, topBottom - 2);
+                    ctx.stroke();
+                }
+
+                // غرف البافر الشتوي الأفقية
+                if (look.topStyle === 'puffer') {
+                    for (let py = shoulderY + 20; py < topBottom - 8; py += 21) {
+                        ctx.strokeStyle = look.topShadow;
+                        ctx.lineWidth = 1.6;
+                        ctx.beginPath();
+                        ctx.moveTo(topX - chestHalfW * 0.96, py);
+                        ctx.quadraticCurveTo(topX, py + 4, topX + chestHalfW * 0.96, py);
+                        ctx.stroke();
+
+                        ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(topX - chestHalfW * 0.94, py - 2);
+                        ctx.quadraticCurveTo(topX, py + 2, topX + chestHalfW * 0.94, py - 2);
+                        ctx.stroke();
+                    }
+                }
+
+                // تفاصيل أمامية: أربطة الهودي أو سحاب الجاكيت
+                if (frontBlend > 0.2) {
+                    ctx.save();
+                    ctx.globalAlpha = frontBlend;
+                    if (look.topStyle === 'hoodie') {
+                        ctx.strokeStyle = look.topHighlight;
+                        ctx.lineWidth = 2.1;
+                        ctx.beginPath();
+                        ctx.moveTo(topX - 8 * wScale, shoulderY + 3);
+                        ctx.lineTo(topX - 6 * wScale, shoulderY + 38);
+                        ctx.moveTo(topX + 8 * wScale, shoulderY + 3);
+                        ctx.lineTo(topX + 6 * wScale, shoulderY + 38);
+                        ctx.stroke();
+                    } else if (look.topStyle === 'bomber' || look.topStyle === 'jacket' || look.topStyle === 'puffer') {
+                        // سحاب أمامي ودرزات
+                        ctx.strokeStyle = look.topShadow;
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(topX, shoulderY + 2);
+                        ctx.lineTo(topX, topBottom - 2);
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                }
+
+                // تفاصيل الظهر الحقيقية (عند لف الشخصية نحو 180° / الخلف)
+                if (backBlend > 0.15) {
+                    ctx.save();
+                    ctx.globalAlpha = Math.min(1, backBlend * 1.15);
+
+                    // درزة كتف خلفية أفقية (Back Shoulder Yoke)
+                    ctx.strokeStyle = look.topShadow;
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.moveTo(topX - chestHalfW * 0.92, shoulderY + 14);
+                    ctx.quadraticCurveTo(topX, shoulderY + 19, topX + chestHalfW * 0.92, shoulderY + 14);
+                    ctx.stroke();
+
+                    // درزة ظهر وسطية
+                    ctx.beginPath();
+                    ctx.moveTo(topX, shoulderY + 16);
+                    ctx.lineTo(topX, topBottom - 3);
+                    ctx.stroke();
+
+                    // قبّة الهودي المنسدلة على الظهر
+                    if (look.topStyle === 'hoodie') {
+                        ctx.fillStyle = topPat;
+                        ctx.strokeStyle = look.topShadow;
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath();
+                        ctx.moveTo(topX - 20 * wScale, shoulderY - 2);
+                        ctx.quadraticCurveTo(topX, shoulderY + 56, topX + 20 * wScale, shoulderY - 2);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.stroke();
+                    }
+
+                    ctx.restore();
+                }
+
+                ctx.restore();
+
+                // --- 5) الرقبة والرأس والشعر الواقعي ---
+                const headX = parallaxX * 0.35;
+
+                // الرقبة
+                ctx.fillStyle = look.skin;
+                ctx.strokeStyle = look.skinShadow;
+                ctx.lineWidth = 1.1;
+                ctx.beginPath();
+                ctx.roundRect(headX - 6.5, neckY - 2, 13, 16, 4);
+                ctx.fill();
+                ctx.stroke();
+
+                // الرأس
+                ctx.save();
+                ctx.beginPath();
+                ctx.ellipse(headX, headY, 16.5, 21, 0, 0, Math.PI * 2);
+                ctx.fillStyle = look.skin;
+                ctx.fill();
+
+                const faceShade = ctx.createLinearGradient(headX - 16.5, headY, headX + 16.5, headY);
+                faceShade.addColorStop(0, 'rgba(0,0,0,0.16)');
+                faceShade.addColorStop(0.5, 'rgba(255,255,255,0.08)');
+                faceShade.addColorStop(1, 'rgba(0,0,0,0.18)');
+                ctx.fillStyle = faceShade;
+                ctx.fill();
+
+                ctx.strokeStyle = look.skinShadow;
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+
+                // ملامح الوجه عند المواجهة الأمامية
+                if (frontBlend > 0.25) {
+                    ctx.save();
+                    ctx.globalAlpha = frontBlend;
+                    ctx.fillStyle = '#18181B';
+                    ctx.beginPath();
+                    ctx.arc(headX - 5.8, headY - 1, 1.6, 0, Math.PI * 2);
+                    ctx.arc(headX + 5.8, headY - 1, 1.6, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // حاجبان طبيعيان
+                    ctx.strokeStyle = look.hair;
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.moveTo(headX - 9, headY - 6);
+                    ctx.lineTo(headX - 3, headY - 5);
+                    ctx.moveTo(headX + 3, headY - 5);
+                    ctx.lineTo(headX + 9, headY - 6);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // الشعر مع خصلات وحجم طبيعي أمامي وخلفي
+                ctx.fillStyle = look.hair;
+                ctx.beginPath();
+                if (look.hairStyle === 'wavy') {
+                    ctx.arc(headX, headY - 4, 18.2, Math.PI * 0.92, Math.PI * 2.08);
+                    ctx.quadraticCurveTo(headX + 18, headY + 6, headX + 14, headY - 2);
+                    ctx.quadraticCurveTo(headX, headY - 11, headX - 14, headY - 2);
+                } else if (look.hairStyle === 'buzz') {
+                    ctx.arc(headX, headY - 2, 16.8, Math.PI * 1.0, Math.PI * 2.0);
+                } else {
+                    ctx.arc(headX, headY - 3, 17.5, Math.PI * 0.96, Math.PI * 2.04);
+                }
+                ctx.closePath();
+                ctx.fill();
+
+                // تغطية مؤخرة الرأس والشعر عند الالتفاف للخلف
+                if (backBlend > 0.2) {
+                    ctx.save();
+                    ctx.globalAlpha = backBlend;
+                    ctx.fillStyle = look.hair;
+                    ctx.beginPath();
+                    ctx.ellipse(headX, headY - 2, 17.2, 19.5, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                ctx.restore();
+                ctx.restore();
+            }
+
+            // -----------------------------------------------------------------
+            // 8) حلقة الرسم وحركة التركيز والضبابية (Depth-of-Field)
+            // -----------------------------------------------------------------
+            function renderStageLoop() {
+                for (let r = 0; r < ROWS.length; r++) {
+                    const ref = stageCanvases[r];
+                    const ctx = ref.ctx;
+                    const w = ref.w;
+                    const h = ref.h;
+                    const dpr = ref.dpr;
+
+                    ctx.save();
+                    ctx.scale(dpr, dpr);
+                    ctx.clearRect(0, 0, w, h);
+
+                    // أرضية استوديو بيضاء نقية (#FFFFFF)
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fillRect(0, 0, w, h);
+
+                    const floorY = h - 42;
+                    ctx.strokeStyle = 'rgba(17, 17, 17, 0.045)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(w * 0.06, floorY);
+                    ctx.lineTo(w * 0.94, floorY);
+                    ctx.stroke();
+
+                    const center = appState.centerIdx[r];
+                    const isFocused = (appState.focusedRow === r);
+                    const spacing = Math.min(182, Math.max(78, w / 5.45));
+                    const baseScale = w < 640 ? 0.86 : 1.06;
+
+                    for (let i = 0; i < 5; i++) {
+                        let rel = i - center;
+                        if (rel > 2) rel -= 5;
+                        if (rel < -2) rel += 5;
+
+                        const absRel = Math.abs(rel);
+                        let targetX = rel * spacing;
+                        let targetScale = baseScale * (1 - absRel * 0.085);
+                        let targetY = -absRel * 5;
+                        let targetBlur = 0;
+                        let targetAlpha = 1;
+
+                        if (isFocused) {
+                            if (i === center) {
+                                // الشخصية المختارة في المقدمة بوضوح كامل
+                                targetX = 0;
+                                targetScale = baseScale * 1.15;
+                                targetY = -6;
+                                targetBlur = 0;
+                                targetAlpha = 1;
+                            } else {
+                                // الأربعة الآخرون يتراجعون للخلف بضبابية ناعمة
+                                targetX = rel * (spacing * 1.05);
+                                targetScale = baseScale * (0.86 - absRel * 0.04);
+                                targetY = -10;
+                                targetBlur = 3.2;
+                                targetAlpha = 0.72;
+                            }
+                        }
+
+                        const s = slotAnim[r][i];
+                        const ease = 0.16;
+                        s.x += (targetX - s.x) * ease;
+                        s.scale += (targetScale - s.scale) * ease;
+                        s.y += (targetY - s.y) * ease;
+                        s.blur += (targetBlur - s.blur) * ease;
+                        s.alpha += (targetAlpha - s.alpha) * ease;
+                    }
+
+                    // ترتيب الرسم من الخلف إلى الأمام
+                    const drawOrder = [0, 1, 2, 3, 4].sort(function (a, b) {
+                        return slotAnim[r][a].scale - slotAnim[r][b].scale;
+                    });
+
+                    for (let d = 0; d < drawOrder.length; d++) {
+                        const i = drawOrder[d];
+                        const s = slotAnim[r][i];
+                        const look = ROWS[r].looks[i];
+                        const cx = w * 0.5 + s.x;
+                        const bottomY = floorY + s.y;
+                        const yaw = getYaw(r, i);
+
+                        ctx.save();
+                        ctx.globalAlpha = Math.max(0.25, Math.min(1, s.alpha));
+                        if (s.blur > 0.15) {
+                            ctx.filter = 'blur(' + s.blur.toFixed(1) + 'px)';
+                        }
+
+                        drawDetailedStudioLook(ctx, look, cx, bottomY, s.scale, yaw);
+                        ctx.restore();
+
+                        // تسمية صغيرة أسفل الحذاء
+                        ctx.save();
+                        ctx.globalAlpha = Math.max(0.35, Math.min(1, s.alpha));
+                        if (s.blur > 0.2) {
+                            ctx.filter = 'blur(' + (s.blur * 0.6).toFixed(1) + 'px)';
+                        }
+                        ctx.font = '700 11px "Cairo", sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'top';
+                        ctx.fillStyle = (i === center) ? '#111111' : '#52525B';
+                        const yawTag = Math.abs(yaw) >= 135 ? ' • خلف' : (Math.abs(yaw) >= 40 ? ' • ' + yaw + '°' : '');
+                        ctx.fillText(look.label + yawTag, cx, floorY + 8);
+                        ctx.restore();
+
+                        s.hit = {
+                            cx: cx,
+                            bottomY: bottomY,
+                            w: 118 * s.scale,
+                            h: 332 * s.scale
+                        };
+                    }
+
+                    ctx.restore();
+                }
+
+                requestAnimationFrame(renderStageLoop);
+            }
+
+            // -----------------------------------------------------------------
+            // 9) لوحة "تسوّق الإطلالة" العائمة
+            // -----------------------------------------------------------------
+            window.toggleLookPanel = function () {
+                if (appState.panelOpen) {
+                    closeLookPanel();
+                } else {
+                    const r = appState.focusedRow !== null ? appState.focusedRow : 0;
+                    const l = appState.centerIdx[r];
+                    openLookPanel(r, l);
+                }
+            };
+
+            function openLookPanel(r, l) {
+                appState.panelOpen = true;
+                const panel = document.getElementById('look-panel');
+                panel.classList.remove('translate-y-full', 'sm:-translate-x-[125%]');
+                panel.classList.add('translate-y-0', 'sm:translate-x-0');
+                syncPanelUI(r, l);
+            }
+
+            window.closeLookPanel = function () {
+                appState.panelOpen = false;
+                const panel = document.getElementById('look-panel');
+                panel.classList.add('translate-y-full', 'sm:-translate-x-[125%]');
+                panel.classList.remove('translate-y-0', 'sm:translate-x-0');
+            };
+
+            function syncPanelUI(rIdx, lIdx) {
+                const r = (typeof rIdx === 'number') ? rIdx : (appState.focusedRow !== null ? appState.focusedRow : 0);
+                const l = (typeof lIdx === 'number') ? lIdx : appState.centerIdx[r];
+                const row = ROWS[r];
+                const look = row.looks[l];
+                const yaw = getYaw(r, l);
+
+                document.getElementById('open-look-panel-btn').classList.remove('hidden');
+
+                document.getElementById('panel-look-code').textContent = '#' + String(look.num).padStart(2, '0');
+                document.getElementById('panel-row-title').textContent = row.title;
+                document.getElementById('panel-look-name').textContent = look.name;
+                document.getElementById('panel-rear-desc').textContent = look.backNote;
+
+                document.getElementById('panel-yaw-slider').value = yaw;
+                let dirLabel = yaw + '° • أمام';
+                if (Math.abs(yaw) >= 135) dirLabel = yaw + '° • خلف';
+                else if (Math.abs(yaw) >= 35) dirLabel = (yaw > 0 ? '+' + yaw : yaw) + '° • جانبي';
+                document.getElementById('panel-yaw-badge').textContent = dirLabel;
+
+                const listEl = document.getElementById('panel-items-list');
+                listEl.innerHTML = look.items.map(function (item, idx) {
+                    return `
+                    <div class="p-3 rounded-2xl bg-zinc-50 border border-zinc-200/80 flex items-center justify-between gap-3">
+                        <div class="flex-1 min-w-0">
+                            <span class="text-[10px] font-extrabold text-zinc-500">${item.type}</span>
+                            <h3 class="text-xs font-extrabold text-[#111111] truncate">${item.title}</h3>
+                            <div class="font-grotesk text-xs font-bold text-zinc-800 mt-0.5">${item.price.toLocaleString()} ج.م</div>
+
+                            <div class="flex flex-wrap items-center gap-1 mt-1.5">
+                                ${item.sizes.map(function (sz) {
+                                    const active = item.size === sz;
+                                    return `
+                                    <button
+                                        type="button"
+                                        onclick="chooseItemSize(${r}, ${l}, ${idx}, '${sz}')"
+                                        class="px-2 py-0.5 rounded-md font-grotesk text-[10px] font-bold transition-colors ${active ? 'bg-[#111111] text-white' : 'bg-white text-zinc-600 border border-zinc-200 hover:border-zinc-400'}"
+                                    >
+                                        ${sz}
+                                    </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+
+                        <button
+                            type="button"
+                            onclick="addSingleItem(${r}, ${l}, ${idx})"
+                            aria-label="إضافة ${item.title}"
+                            class="w-9 h-9 rounded-full bg-white hover:bg-[#111111] text-[#111111] hover:text-white border border-zinc-200 flex items-center justify-center text-base font-bold shrink-0 transition-colors"
+                        >
+                            +
+                        </button>
+                    </div>
+                    `;
+                }).join('');
+
+                const sum = look.items.reduce(function (acc, it) { return acc + it.price; }, 0);
+                document.getElementById('panel-look-total').textContent = sum.toLocaleString() + ' ج.م';
+            }
+
+            window.chooseItemSize = function (r, l, idx, sz) {
+                ROWS[r].looks[l].items[idx].size = sz;
+                syncPanelUI(r, l);
+            };
+
+            window.addSingleItem = function (r, l, idx) {
+                const it = ROWS[r].looks[l].items[idx];
+                pushToBag({
+                    key: it.id + '-' + it.size,
+                    type: it.type,
+                    title: it.title,
+                    size: it.size,
+                    price: it.price
+                });
+                notifyToast('تمت إضافة "' + it.title + '" (' + it.size + ')');
+            };
+
+            window.addFullFocusedLook = function () {
+                const r = appState.focusedRow !== null ? appState.focusedRow : 0;
+                const l = appState.centerIdx[r];
+                const look = ROWS[r].looks[l];
+                look.items.forEach(function (it) {
+                    pushToBag({
+                        key: it.id + '-' + it.size,
+                        type: it.type,
+                        title: it.title,
+                        size: it.size,
+                        price: it.price
+                    });
+                });
+                notifyToast('تمت إضافة الإطلالة بالكامل إلى الحقيبة');
+                toggleBagDrawer(true);
+            };
+
+            // -----------------------------------------------------------------
+            // 10) حقيبة التسوق وكود الخصم LOOK20
+            // -----------------------------------------------------------------
+            function pushToBag(entry) {
+                const existing = appState.bag.find(function (b) { return b.key === entry.key; });
+                if (existing) {
+                    existing.qty += 1;
+                } else {
+                    appState.bag.push({
+                        key: entry.key,
+                        type: entry.type,
+                        title: entry.title,
+                        size: entry.size,
+                        price: entry.price,
+                        qty: 1
+                    });
+                }
+                document.getElementById('bag-checkout-confirm').classList.add('hidden');
+                renderBagUI();
+            }
+
+            window.updateBagQty = function (idx, delta) {
+                if (!appState.bag[idx]) return;
+                appState.bag[idx].qty += delta;
+                if (appState.bag[idx].qty <= 0) {
+                    appState.bag.splice(idx, 1);
+                }
+                renderBagUI();
+            };
+
+            window.deleteBagItem = function (idx) {
+                appState.bag.splice(idx, 1);
+                renderBagUI();
+            };
+
+            window.applyBagPromo = function () {
+                const input = document.getElementById('bag-promo-input');
+                const msg = document.getElementById('bag-promo-msg');
+                const code = (input.value || '').trim().toUpperCase();
+
+                if (code === 'LOOK20') {
+                    appState.promoApplied = true;
+                    msg.textContent = 'تم تطبيق خصم 20% بكود LOOK20';
+                    msg.className = 'text-[11px] font-extrabold mt-1.5 text-emerald-700';
+                    msg.classList.remove('hidden');
+                    renderBagUI();
+                    notifyToast('تم تفعيل كود LOOK20 (خصم 20%)');
+                } else {
+                    msg.textContent = 'كود غير صالح — استخدم LOOK20 للحصول على خصم 20%';
+                    msg.className = 'text-[11px] font-bold mt-1.5 text-rose-600';
+                    msg.classList.remove('hidden');
+                }
+            };
+
+            function renderBagUI() {
+                const count = appState.bag.reduce(function (s, i) { return s + i.qty; }, 0);
+                document.getElementById('nav-bag-count').textContent = count;
+                document.getElementById('bag-drawer-badge').textContent = count;
+
+                const list = document.getElementById('bag-items-list');
+                if (appState.bag.length === 0) {
+                    list.innerHTML = `
+                        <div class="h-full flex flex-col items-center justify-center text-center py-12 space-y-1.5">
+                            <p class="text-sm font-extrabold text-zinc-700">الحقيبة فارغة حالياً</p>
+                            <p class="text-xs text-zinc-400">اضغط على أي شخصية في الصفوف الخمسة لإضافة قطع إلى حقيبتك.</p>
+                        </div>
+                    `;
+                } else {
+                    list.innerHTML = appState.bag.map(function (item, idx) {
+                        return `
+                        <div class="p-3 rounded-2xl bg-zinc-50 border border-zinc-200/80 flex items-center justify-between gap-3">
+                            <div class="flex-1 min-w-0">
+                                <span class="text-[10px] font-extrabold text-zinc-500">${item.type}</span>
+                                <h3 class="text-xs font-extrabold text-[#111111] truncate">${item.title}</h3>
+                                <p class="text-[11px] font-bold text-zinc-500 mt-0.5">المقاس: <span class="font-grotesk text-zinc-800">${item.size}</span></p>
+                                <div class="font-grotesk text-xs font-bold text-[#111111] mt-1">${(item.price * item.qty).toLocaleString()} ج.م</div>
+                            </div>
+
+                            <div class="flex flex-col items-end gap-1.5">
+                                <button type="button" onclick="deleteBagItem(${idx})" class="text-[11px] font-bold text-zinc-400 hover:text-rose-600">حذف</button>
+                                <div class="flex items-center gap-1 bg-white border border-zinc-200 rounded-lg p-0.5">
+                                    <button type="button" onclick="updateBagQty(${idx}, -1)" class="w-6 h-6 rounded hover:bg-zinc-100 font-bold text-xs">-</button>
+                                    <span class="font-grotesk text-xs font-bold px-1.5">${item.qty}</span>
+                                    <button type="button" onclick="updateBagQty(${idx}, 1)" class="w-6 h-6 rounded hover:bg-zinc-100 font-bold text-xs">+</button>
+                                </div>
+                            </div>
+                        </div>
+                        `;
+                    }).join('');
+                }
+
+                const subtotal = appState.bag.reduce(function (s, i) { return s + i.price * i.qty; }, 0);
+                const discount = appState.promoApplied ? Math.round(subtotal * 0.2) : 0;
+                const total = Math.max(0, subtotal - discount);
+
+                document.getElementById('bag-subtotal').textContent = subtotal.toLocaleString() + ' ج.م';
+                document.getElementById('bag-total').textContent = total.toLocaleString() + ' ج.م';
+
+                const discLine = document.getElementById('bag-discount-line');
+                if (appState.promoApplied && subtotal > 0) {
+                    discLine.classList.remove('hidden');
+                    discLine.classList.add('flex');
+                    document.getElementById('bag-discount').textContent = '-' + discount.toLocaleString() + ' ج.م';
+                } else {
+                    discLine.classList.add('hidden');
+                    discLine.classList.remove('flex');
+                }
+            }
+
+            window.toggleBagDrawer = function (show) {
+                const drawer = document.getElementById('bag-drawer');
+                const backdrop = document.getElementById('bag-backdrop');
+                if (show) {
+                    backdrop.classList.remove('hidden');
+                    setTimeout(function () { drawer.classList.remove('-translate-x-full'); }, 10);
+                } else {
+                    drawer.classList.add('-translate-x-full');
+                    setTimeout(function () { backdrop.classList.add('hidden'); }, 280);
+                }
+            };
+
+            window.checkoutBag = function () {
+                if (appState.bag.length === 0) {
+                    notifyToast('أضف قطعاً إلى الحقيبة أولاً');
+                    return;
+                }
+                appState.bag = [];
+                appState.promoApplied = false;
+                document.getElementById('bag-promo-input').value = '';
+                document.getElementById('bag-promo-msg').classList.add('hidden');
+                renderBagUI();
+                document.getElementById('bag-checkout-confirm').classList.remove('hidden');
+                notifyToast('تم إتمام الطلب بنجاح');
+            };
+
+            let toastTimer;
+            function notifyToast(text) {
+                const el = document.getElementById('toast-notice');
+                document.getElementById('toast-notice-text').textContent = text;
+                el.classList.remove('opacity-0', '-translate-y-2');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () {
+                    el.classList.add('opacity-0', '-translate-y-2');
+                }, 2300);
+            }
+
+            // -----------------------------------------------------------------
+            // 11) تشغيل التطبيق
+            // -----------------------------------------------------------------
+            window.addEventListener('resize', resizeCanvases);
+            window.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    if (appState.focusedRow !== null) exitFocusToAll();
+                    else closeLookPanel();
+                }
+            });
+
+            initRows();
+            renderBagUI();
+            requestAnimationFrame(renderStageLoop);
+        })();
+    </script>
+</body>
+</html>
